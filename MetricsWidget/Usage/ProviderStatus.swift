@@ -63,7 +63,9 @@ enum StatusProvider: String, CaseIterable, Sendable {
         case .cursor: return defaults.object(forKey: "usage.cursor.enabled") as? Bool ?? true
         case .grokBot: return defaults.object(forKey: "usage.grokbot.enabled") as? Bool ?? true
         case .openai: return defaults.object(forKey: "usage.openai.enabled") as? Bool ?? true
-        case .claude: return defaults.object(forKey: "usage.anthropic.enabled") as? Bool ?? false
+        case .claude:
+            return defaults.object(forKey: "usage.anthropic.enabled") as? Bool ?? false
+                || defaults.object(forKey: "usage.claude.planLimits.enabled") as? Bool ?? true
         }
     }
 }

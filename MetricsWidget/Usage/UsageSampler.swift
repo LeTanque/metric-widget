@@ -34,6 +34,9 @@ enum UsageSampler {
             }
             if let openAI { providers.append(openAI) }
         }
+        if preferences.claudePlanEnabled, let claude = ClaudePlanClient.fetch() {
+            providers.append(claude)
+        }
         if preferences.anthropicEnabled {
             let anthropicKey = preferences.anthropicKey.trimmingCharacters(in: .whitespacesAndNewlines)
             if !anthropicKey.isEmpty {
@@ -49,6 +52,7 @@ struct UsagePreferencesSnapshot: Sendable {
     var grokBotEnabled: Bool
     var openaiEnabled: Bool
     var anthropicEnabled: Bool
+    var claudePlanEnabled: Bool = true
     var openaiKey: String
     var anthropicKey: String
     var openaiMonthlyBudget: Double
