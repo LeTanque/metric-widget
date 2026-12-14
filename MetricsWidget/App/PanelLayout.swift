@@ -45,7 +45,7 @@ struct PanelLayout {
     static let usage = PanelLayout(
         defaultSize: NSSize(width: 320, height: 340),
         minSize: NSSize(width: 320, height: 80),
-        maxSize: NSSize(width: 320, height: 600),
+        maxSize: NSSize(width: 320, height: 4000),
         resizable: true,
         sizesToContent: true,
         contentMeasureMode: .fillWidthGrowHeight,
