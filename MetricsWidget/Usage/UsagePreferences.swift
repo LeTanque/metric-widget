@@ -14,6 +14,7 @@ final class UsagePreferences {
     var openaiEnabled: Bool
     var openaiPlanLimitsEnabled: Bool
     var anthropicEnabled: Bool
+    var claudePlanEnabled: Bool
     var openaiKey: String
     var anthropicKey: String
     var openaiMonthlyBudget: String
@@ -26,6 +27,7 @@ final class UsagePreferences {
         openaiEnabled = defaults.object(forKey: Keys.openai) as? Bool ?? true
         openaiPlanLimitsEnabled = defaults.object(forKey: Keys.openaiPlanLimits) as? Bool ?? true
         anthropicEnabled = defaults.object(forKey: Keys.anthropic) as? Bool ?? false
+        claudePlanEnabled = defaults.object(forKey: Keys.claudePlan) as? Bool ?? true
         openaiKey = ""
         anthropicKey = ""
         openaiMonthlyBudget = ""
@@ -39,6 +41,7 @@ final class UsagePreferences {
         openaiEnabled = defaults.object(forKey: Keys.openai) as? Bool ?? true
         openaiPlanLimitsEnabled = defaults.object(forKey: Keys.openaiPlanLimits) as? Bool ?? true
         anthropicEnabled = defaults.object(forKey: Keys.anthropic) as? Bool ?? false
+        claudePlanEnabled = defaults.object(forKey: Keys.claudePlan) as? Bool ?? true
         openaiKey = KeychainStore.password(account: KeychainAccount.openAI) ?? ""
         anthropicKey = KeychainStore.password(account: KeychainAccount.anthropic) ?? ""
         openaiMonthlyBudget = Self.displayMonthlyBudget(defaults.double(forKey: Keys.openaiBudget))
@@ -54,6 +57,7 @@ final class UsagePreferences {
         UserDefaults.standard.set(openaiEnabled, forKey: Keys.openai)
         UserDefaults.standard.set(openaiPlanLimitsEnabled, forKey: Keys.openaiPlanLimits)
         UserDefaults.standard.set(anthropicEnabled, forKey: Keys.anthropic)
+        UserDefaults.standard.set(claudePlanEnabled, forKey: Keys.claudePlan)
         let budget = openaiMonthlyBudgetValue
         if budget > 0 {
             UserDefaults.standard.set(budget, forKey: Keys.openaiBudget)
@@ -101,6 +105,7 @@ final class UsagePreferences {
         static let openai = "usage.openai.enabled"
         static let openaiPlanLimits = "usage.openai.planLimits.enabled"
         static let anthropic = "usage.anthropic.enabled"
+        static let claudePlan = "usage.claude.planLimits.enabled"
         static let openaiBudget = "usage.openai.monthlyBudget"
     }
 

@@ -134,6 +134,12 @@ struct SettingsView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                Toggle("Claude plan limits (5-hour, weekly)", isOn: $preferences.claudePlanEnabled)
+                if preferences.claudePlanEnabled {
+                    Text("Unofficial: reads your Claude sign-in from the Keychain (read-only; never refreshes it) to show the limits Claude Code /usage shows. Run claude if it says to sign in again. No Admin key needed.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 Toggle("Anthropic", isOn: $preferences.anthropicEnabled)
             }
 

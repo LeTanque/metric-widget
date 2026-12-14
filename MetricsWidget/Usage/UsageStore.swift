@@ -51,6 +51,7 @@ final class UsageStore {
             grokBotEnabled: prefs.grokBotEnabled,
             openaiEnabled: prefs.openaiEnabled,
             anthropicEnabled: prefs.anthropicEnabled,
+            claudePlanEnabled: prefs.claudePlanEnabled,
             openaiKey: prefs.openaiKey,
             anthropicKey: prefs.anthropicKey,
             openaiMonthlyBudget: prefs.openaiMonthlyBudgetValue,

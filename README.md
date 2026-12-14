@@ -100,6 +100,7 @@ It's designed to work off of a keychain stored key for Anthropic and OpenAI. If 
   - `GET cursor.com/api/usage-summary` — **Cursor Models** and **Other Models** percent-used bars (dashboard semantics). Cookie auth via `WorkosCursorSessionToken` derived from the IDE token. Falls back to `autoPercentUsed` / `apiPercentUsed` on `GetCurrentPeriodUsage` if the summary call fails.
 - **Grok Bot** uses the same Cursor session token and calls the unofficial `GetSandUsageStatus` endpoint. It tracks the **weekly** Grok Bot included pool (`usagePercent` is used share; the bar shows remaining). That meter is separate from Cursor’s monthly plan bar; after weekly Grok runs out, usage may spill to shared Cursor on-demand (not shown on this tile). Accounts with no Sand allowance show a placeholder instead of a bar.
 - **OpenAI / Anthropic** keys are generic Keychain passwords (`service` `com.metricswidget.app`, accounts `openai.admin` and `anthropic.admin`). OpenAI needs an **Admin** key with `api.usage.read`. Anthropic needs `sk-ant-admin…`.
+- **Claude plan limits** (5-hour and weekly) come from the Claude sign-in that Claude Code stores in the login Keychain (service `Claude Code-credentials`). It is read-only: the widget never refreshes or writes it, so run `claude` again if the tile says to sign in. No Admin key needed. Unofficial, so it can break if Anthropic changes the endpoint.
 
 Equivalent CLI:
 
