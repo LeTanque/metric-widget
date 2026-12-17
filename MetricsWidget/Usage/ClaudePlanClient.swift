@@ -20,15 +20,45 @@ enum ClaudePlanClient {
         switch read() {
         case .missing:
             return nil
-        case .credentials(let credentials):
-            return fetch(credentials: credentials, now: now)
+        case .credentials(var credentials):
+            if ClaudeTokenRefresher.needsRefresh(credentials, now: now),
+               ClaudeTokenRefresher.refresh(now: now),
+               case .credentials(let renewed) = read() {
+                credentials = renewed
+            }
+            return fetch(credentials: credentials, now: now, canRetry: true)
         }
     }
 
     static func read() -> ClaudePlanLookup {
-        guard let raw = KeychainStore.password(account: NSUserName(), service: keychainService),
-              let credentials = parseCredentials(Data(raw.utf8)) else { return .missing }
+        guard let data = storedCredentials(),
+              let credentials = parseCredentials(data) else { return .missing }
         return .credentials(credentials)
+    }
+
+    private static func storedCredentials() -> Data? {
+        guard let result = ProcessRunner.run(
+            "/usr/bin/security",
+            ["find-generic-password", "-a", NSUserName(), "-s", keychainService, "-w"],
+            timeout: 10,
+            captureOutput: true
+        ), result.status == 0 else { return nil }
+        let text = String(decoding: result.output, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.hasPrefix("{") { return Data(text.utf8) }
+        return hexDecoded(text)
+    }
+
+    private static func hexDecoded(_ text: String) -> Data? {
+        guard !text.isEmpty, text.count.isMultiple(of: 2) else { return nil }
+        var bytes: [UInt8] = []
+        var index = text.startIndex
+        while index < text.endIndex {
+            let next = text.index(index, offsetBy: 2)
+            guard let byte = UInt8(text[index..<next], radix: 16) else { return nil }
+            bytes.append(byte)
+            index = next
+        }
+        return Data(bytes)
     }
 
     static func parseCredentials(_ data: Data) -> ClaudePlanCredentials? {
@@ -49,7 +79,7 @@ enum ClaudePlanClient {
         )
     }
 
-    private static func fetch(credentials: ClaudePlanCredentials, now: Date) -> ProviderUsage {
+    private static func fetch(credentials: ClaudePlanCredentials, now: Date, canRetry: Bool) -> ProviderUsage {
         let subtitle = planName(credentials.subscriptionType)
         if let expiresAt = credentials.expiresAt, expiresAt <= now {
             return errorUsage(signInMessage, subtitle: subtitle)
@@ -73,6 +103,12 @@ enum ClaudePlanClient {
             return errorUsage("Couldn’t reach Claude", subtitle: subtitle)
         }
         if http.statusCode == 401 || http.statusCode == 403 {
+            if canRetry,
+               ClaudeTokenRefresher.refresh(now: now),
+               case .credentials(let renewed) = read(),
+               renewed.accessToken != credentials.accessToken {
+                return fetch(credentials: renewed, now: now, canRetry: false)
+            }
             return errorUsage(signInMessage, subtitle: subtitle)
         }
         guard (200..<300).contains(http.statusCode), let bars = bars(from: data, now: now), !bars.isEmpty else {
